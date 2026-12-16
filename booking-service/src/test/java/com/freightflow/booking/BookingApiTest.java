@@ -1,4 +1,4 @@
-package com.freightflow.booking_service;
+package com.freightflow.booking;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -36,6 +36,7 @@ public class BookingApiTest {
         Map<String, Object> m = new HashMap<>();
         m.put("containerId", "MSKU1234567");
         m.put("gateId", "GATE-01");
+        m.put("weightKg", 12000);
         m.put("slot", isoSlot(LocalDateTime.now().plusDays(1)));
         return m;
     }
@@ -65,6 +66,24 @@ public class BookingApiTest {
         given().get("/bookings/does-not-exist")
         .then().statusCode(404);
     }
+
+    @Test
+    void weightAboveMax_returns400() {
+         Map<String, Object> body = validBooking();
+         body.put("weightKg", 30481);
+         given().contentType(ContentType.JSON).body(body)
+         .when().post("/bookings")
+         .then().statusCode(400);
+}
+
+    @Test
+    void slotLessThanTwoHoursAhead_returns400() {
+         Map<String, Object> body = validBooking();
+         body.put("slot", isoSlot(LocalDateTime.now().plusHours(1)));
+         given().contentType(ContentType.JSON).body(body)
+         .when().post("/bookings")
+         .then().statusCode(400);
+}
 
 }
 
